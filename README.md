@@ -17,7 +17,8 @@ Gestionnaire de fenêtres pour jouer à **DOFUS 3** en multicompte sous Windows 
 ## Installer
 
 1. Télécharge `WindowsManagerD3.zip` depuis la page [Releases](https://github.com/TanaKaZ-Git/WindowsManagerD3/releases).
-2. Décompresse-le, puis lance `WindowsManagerD3.exe`. Aucun droit administrateur n'est demandé.
+2. Décompresse-le dans un dossier à lui, pas directement dans « Téléchargements ».
+3. Lance `WindowsManagerD3.exe`. Aucun droit administrateur n'est demandé.
 
 Le programme n'est pas signé, donc SmartScreen peut afficher un avertissement. N'ajoute jamais d'exclusion à ton antivirus pour lui.
 
@@ -57,10 +58,13 @@ N'utilise pas le multicompte sur les serveurs monocomptes. N'associe pas Windows
 
 Double-clique sur `compiler.bat`. Il utilise le compilateur C# fourni avec Windows, sans rien installer.
 
-Les fichiers de la page Releases sont compilés par GitHub à partir de ce code. Pour vérifier leur provenance avec [GitHub CLI](https://cli.github.com) :
+Les fichiers de la page Releases sont compilés par GitHub à partir de ce code. Une version publiée n'est jamais remplacée : toute correction reçoit un nouveau numéro.
+
+Chaque version a aussi une preuve d'origine, enregistrée dans un registre public séparé de la page Releases. Elle permet de vérifier que le fichier vient bien de ce code, avec [GitHub CLI](https://cli.github.com) :
 
 ```
 gh attestation verify WindowsManagerD3.zip --repo TanaKaZ-Git/WindowsManagerD3
+gh attestation verify WindowsManagerD3.exe --repo TanaKaZ-Git/WindowsManagerD3
 ```
 
 ## Licence

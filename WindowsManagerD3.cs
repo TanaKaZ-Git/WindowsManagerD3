@@ -25,8 +25,10 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("WindowsManagerD3")]
 [assembly: AssemblyDescription("Gestionnaire de fenetres pour DOFUS 3 (outil non officiel)")]
 [assembly: AssemblyProduct("WindowsManagerD3")]
-[assembly: AssemblyVersion("1.5.2.0")]
-[assembly: AssemblyFileVersion("1.5.2.0")]
+[assembly: AssemblyVersion("1.5.3.0")]
+[assembly: AssemblyFileVersion("1.5.3.0")]
+// Les fonctions Windows appelees ici viennent de System32, jamais du dossier du programme.
+[assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 
 namespace WindowsManagerD3
 {
@@ -118,22 +120,10 @@ namespace WindowsManagerD3
             get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WindowsManagerD3", "reglages.json"); }
         }
 
-        // Reprend les reglages et les images de l'ancien nom du logiciel (DoSwap). L'ancien dossier reste intact.
-        static void ImportOld()
-        {
-            string dir = Path.GetDirectoryName(FilePath), old = Path.Combine(Path.GetDirectoryName(dir), "DoSwap");
-            if (!File.Exists(Path.Combine(old, "reglages.json"))) return;
-            Directory.CreateDirectory(Path.Combine(dir, "images"));
-            if (Directory.Exists(Path.Combine(old, "images")))
-                foreach (var f in Directory.GetFiles(Path.Combine(old, "images"), "*.png")) File.Copy(f, Path.Combine(dir, "images", Path.GetFileName(f)), true);
-            File.Copy(Path.Combine(old, "reglages.json"), FilePath);
-        }
-
         public static Settings Load()
         {
             try
             {
-                if (!File.Exists(FilePath)) ImportOld();
                 if (!File.Exists(FilePath)) return new Settings();
                 var s = new JavaScriptSerializer().Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
                 if (s.Order == null) s.Order = new List<string>();

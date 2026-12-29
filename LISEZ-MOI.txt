@@ -2,7 +2,8 @@
 Outil non officiel, sans lien avec Ankama. Windows 10 ou 11.
 
 DÉMARRER
-1. Décompresse le dossier où tu veux, puis lance WindowsManagerD3.exe (pas besoin d'administrateur).
+1. Décompresse dans un dossier à part, pas directement dans Téléchargements,
+   puis lance WindowsManagerD3.exe (pas besoin d'administrateur).
 2. Lance tes comptes : les personnages apparaissent dès qu'ils sont en jeu.
 3. Glisse les lignes pour choisir l'ordre. L'étoile désigne le chef.
 
