@@ -2,7 +2,7 @@
 
 Gestionnaire de fenêtres pour jouer à **DOFUS 3** en multicompte sous Windows 10 et 11.
 
-![La barre flottante et la fenêtre de WindowsManagerD3](docs/apercu.png)
+![La barre flottante et la fenêtre de WindowsManagerD3](apercu.png)
 
 > WindowsManagerD3 est un outil non officiel, sans lien avec Ankama. DOFUS et Ankama sont des marques d'Ankama.
 
