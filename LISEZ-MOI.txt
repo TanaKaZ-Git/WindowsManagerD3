@@ -1,0 +1,48 @@
+﻿WindowsManagerD3 - gestionnaire de fenêtres pour DOFUS 3
+Outil non officiel, sans lien avec Ankama. Windows 10 ou 11.
+
+DÉMARRER
+1. Décompresse le dossier où tu veux, puis lance WindowsManagerD3.exe (pas besoin d'administrateur).
+2. Lance tes comptes : les personnages apparaissent dès qu'ils sont en jeu.
+3. Glisse les lignes pour choisir l'ordre. L'étoile désigne le chef.
+
+RACCOURCIS D'ORIGINE (modifiables)
+Ctrl+Tab            personnage suivant
+Ctrl+Maj+Tab        personnage précédent
+Ctrl+F1 à Ctrl+F8   personnage 1 à 8
+Ctrl+F9             chef
+Ctrl+F10            copier l'invitation de groupe
+Ctrl+F11            passer de l'équipe 1 à l'équipe 2
+Ctrl+F12            montrer ou cacher WindowsManagerD3
+
+INVITER TOUTE L'ÉQUIPE
+Le bouton « + » de la barre copie la commande avec les personnages en jeu.
+Le chef (l'étoile, sinon le premier de la liste) n'est pas dans la commande.
+Puis, dans le chat du chef : Ctrl+V et Entrée.
+
+NOMS ET IMAGES
+Options > Préfixe à masquer : « Détecter » trouve le début commun de tes pseudos.
+Options > Importer des images : sélectionne d'un coup tes logos, nommés d'après
+les classes (iop.png, cra.png, eniripsa.png...).
+Pour changer une seule image, clique dessus dans la liste des personnages.
+
+FERMER
+La croix range WindowsManagerD3 à côté de l'heure : la barre et les raccourcis restent actifs.
+Double-clic sur l'icône pour le rouvrir, clic droit > Quitter pour l'arrêter.
+
+WINDOWS AFFICHE UN AVERTISSEMENT ?
+Le programme n'est pas signé, SmartScreen peut donc le signaler. Si tu
+préfères le fabriquer toi-même, supprime WindowsManagerD3.exe et double-clique sur
+compiler.bat : il recrée le programme depuis WindowsManagerD3.cs avec le compilateur
+déjà présent dans Windows. N'ajoute jamais d'exclusion à ton antivirus.
+
+RÈGLES DU JEU
+WindowsManagerD3 ne fait que choisir la fenêtre affichée. Il n'envoie ni touche ni clic,
+ne touche à aucun fichier du jeu, ne lit ni sa mémoire ni son réseau, et ne
+fait aucune capture d'écran (ni OCR).
+Ne le combine pas avec une macro ou un logiciel qui duplique les clics.
+Pas de multicompte sur les serveurs monocomptes.
+Ankama ne valide pas cet outil et peut changer ses règles.
+
+DÉSINSTALLER
+Quitte WindowsManagerD3, supprime le dossier, puis %APPDATA%\WindowsManagerD3 (tes réglages).
