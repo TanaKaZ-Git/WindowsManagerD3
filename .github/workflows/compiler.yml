@@ -1,11 +1,19 @@
 name: Compiler
 
-# Chaque modification est compilée. Un tag vX.Y.Z publie en plus une release.
+# Chaque modification est compilée.
+# Pour publier : Actions > Compiler > Run workflow, avec le numéro de version.
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à publier, par exemple 1.5.3"
+        required: true
+      notes:
+        description: "Ce qui change"
+        required: true
 
 permissions:
   contents: read
@@ -17,6 +25,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Vérifier le numéro de version
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:VERSION -cnotmatch '\A\d+\.\d+\.\d+\z') { throw "Version attendue sous la forme 1.5.3" }
+          $attendu = 'AssemblyFileVersion("' + $env:VERSION + '.0")'
+          if (-not (Get-Content WindowsManagerD3.cs -Raw).Contains($attendu)) { throw "Le code ne porte pas la version $env:VERSION" }
       - name: Compiler
         shell: cmd
         run: |
@@ -36,25 +53,37 @@ jobs:
           if-no-files-found: error
 
   publier:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: compiler
     runs-on: ubuntu-latest
+    concurrency: publication
     permissions:
       contents: write
       id-token: write
       attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: v${{ inputs.version }}
+      NOTES: ${{ inputs.notes }}
     steps:
+      - name: Refuser une version déjà publiée
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > /dev/null 2>&1; then
+            echo "::error::$TAG existe déjà. Choisis un nouveau numéro."
+            exit 1
+          fi
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: WindowsManagerD3
+      - run: unzip -q WindowsManagerD3.zip
       - uses: actions/attest-build-provenance@8beda2b7ed98355c0e97c0a63bec38ae472e66c4 # v4
         with:
-          subject-path: WindowsManagerD3.zip
+          subject-path: |
+            WindowsManagerD3.zip
+            WindowsManagerD3/WindowsManagerD3.exe
       - name: Créer la release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+        # La release est complétée avant d'être publiée, puis plus jamais modifiée.
         run: |
           sha256sum WindowsManagerD3.zip > SHA256SUMS.txt
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "WindowsManagerD3 $TAG" --generate-notes
-          gh release upload "$TAG" WindowsManagerD3.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          (cd WindowsManagerD3 && sha256sum WindowsManagerD3.exe) >> SHA256SUMS.txt
+          gh release create "$TAG" WindowsManagerD3.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "WindowsManagerD3 $TAG" --notes "$NOTES"
