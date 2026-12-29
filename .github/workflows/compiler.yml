@@ -1,0 +1,60 @@
+name: Compiler
+
+# Chaque modification est compilée. Un tag vX.Y.Z publie en plus une release.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compiler:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Compiler
+        shell: cmd
+        run: |
+          call compiler.bat < nul
+          if not exist WindowsManagerD3.exe exit /b 1
+          exit /b 0
+      - name: Assembler le zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory WindowsManagerD3 | Out-Null
+          Copy-Item WindowsManagerD3.exe, WindowsManagerD3.cs, LISEZ-MOI.txt, app.manifest, compiler.bat, WindowsManagerD3.ico, LICENSE WindowsManagerD3
+          Compress-Archive WindowsManagerD3 WindowsManagerD3.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: WindowsManagerD3
+          path: WindowsManagerD3.zip
+          if-no-files-found: error
+
+  publier:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: compiler
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: WindowsManagerD3
+      - uses: actions/attest-build-provenance@8beda2b7ed98355c0e97c0a63bec38ae472e66c4 # v4
+        with:
+          subject-path: WindowsManagerD3.zip
+      - name: Créer la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum WindowsManagerD3.zip > SHA256SUMS.txt
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "WindowsManagerD3 $TAG" --generate-notes
+          gh release upload "$TAG" WindowsManagerD3.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
